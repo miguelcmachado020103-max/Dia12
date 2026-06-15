@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nosso Cantinho</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #ff4d6d;
+            --secondary-color: #ff85a1;
+            --bg-color: #ffe5ec;
+            --text-dark: #2b2d42;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* --- TELA DA BRINCADEIRA (BLOQUEIO) --- */
+        #bloqueio-tela {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 229, 236, 0.95);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        .card {
+            background-color: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(255, 77, 109, 0.2);
+            text-align: center;
+            width: 340px;
+            border: 3px solid var(--secondary-color);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: top 0.15s ease, left 0.15s ease;
+        }
+
+        .card h2 {
+            color: var(--primary-color);
+            font-family: 'Dancing Script', cursive;
+            font-size: 38px;
+            margin-bottom: 25px;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            height: 60px;
+            position: relative;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        #sim {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        #sim:hover {
+            background-color: #ff3355;
+            box-shadow: 0 6px 15px rgba(255, 77, 109, 0.4);
+        }
+
+        #nao {
+            background-color: #e0e0e0;
+            color: #555;
+        }
+
+        /* --- SITE PRINCIPAL (GALERIA) --- */
+        #conteudo-principal {
+            opacity: 0;
+            visibility: hidden;
+            width: 100%;
+            max-width: 1200px;
+            padding: 40px 20px;
+            text-align: center;
+            transition: opacity 1s ease-in-out;
+        }
+
+        #conteudo-principal.visivel {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        header h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 55px;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 40px;
+        }
+
+        /* Grid das Molduras */
+        .grid-galeria {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 30px;
+            padding: 20px;
+            justify-items: center;
+        }
+
+        /* Molduras Estilo Polaroid */
+        .polaroid {
+            background: white;
+            padding: 15px 15px 25px 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-radius: 4px;
+            width: 250px;
+            transition: transform 0.3s ease;
+            cursor: default; 
+        }
+
+        .polaroid:nth-child(1) { transform: rotate(-3deg); }
+        .polaroid:nth-child(2) { transform: rotate(2deg); }
+        .polaroid:nth-child(3) { transform: rotate(-1.5deg); }
+        .polaroid:nth-child(4) { transform: rotate(3deg); }
+
+        .polaroid:hover {
+            transform: scale(1.05) rotate(0deg);
+            z-index: 10;
+            box-shadow: 0 15px 35px rgba(255, 77, 109, 0.25);
+        }
+
+        /* Botão Flutuante de Controle da Música */
+        #controle-musica {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 77, 109, 0.4);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            z-index: 1001;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        #controle-musica:hover {
+            transform: scale(1.1);
+            background-color: #ff3355;
+        }
+
+        .photo-container {
+            width: 100%;
+            height: 220px;
+            background-color: #e8e8e8;
+            overflow: hidden;
+            border: 1px solid #eee;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Adiciona um fundo fofinho de erro caso a imagem local falhe */
+        .photo-container::before {
+            content: "Adicione sua foto aqui \f03e";
+            font-family: 'Montserrat', "Font Awesome 6 Free";
+            font-weight: 900;
+            color: #aaa;
+            font-size: 14px;
+            position: absolute;
+            z-index: 1;
+        }
+
+        .photo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: relative;
+            z-index: 2;
+            background-color: #f7f7f7;
+        }
+
+        /* Legenda Estilo Caneta */
+        .legenda {
+            font-family: 'Dancing Script', cursive;
+            font-size: 24px;
+            color: var(--text-dark);
+            margin-top: 15px;
+            text-align: center;
+            min-height: 35px;
+        }
+
+        /* Corações Animados */
+        .heart {
+            position: fixed;
+            color: var(--primary-color);
+            font-size: 20px;
+            pointer-events: none;
+            z-index: 1000;
+            animation: floatHeart 3s linear forwards;
+        }
+
+        @keyframes floatHeart {
+            0% {
+                transform: translateY(100vh) scale(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-10vh) scale(1.5) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="bloqueio-tela">
+        <div class="card" id="notificacao">
+            <h2>Você me ama?</h2>
+            <div class="btn-container">
+                <button id="sim" onclick="aceitou()">Sim</button>
+                <button id="nao" onmouseover="fugir()">Não</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="conteudo-principal">
+        <header>
+            <h1>Feliz dia dos Namorados </h1>
+            <p><i class="fa-solid fa-heart" style="color: var(--primary-color)"></i> Eu te amo infinitamente ∞ .</p>
+        </header>
+
+        <div class="grid-galeria">
+            <!-- Polaroid 1 -->
+            <div class="polaroid">
+                <div class="photo-container">
+                    <!-- ADICIONE SUA FOTO 1 AQUI: Guarde como "foto1.jpg" na mesma pasta do arquivo index.html -->
+                    <img src="Foto1.jpeg" alt="Nosso momento">
+                </div>
+                <div class="legenda">Seu sorriso encantador 🌸</div>
+            </div>
+
+            <!-- Polaroid 2 -->
+            <div class="polaroid">
+                <div class="photo-container">
+                    <!-- ADICIONE SUA FOTO 2 AQUI: Guarde como "foto2.jpg" na mesma pasta -->
+                    <img src="Foto2.jpeg" alt="Nosso momento">
+                </div>
+                <div class="legenda">Melhor aventura ✨</div>
+            </div>
+
+            <!-- Polaroid 3 -->
+            <div class="polaroid">
+                <div class="photo-container">
+                    <!-- ADICIONE SUA FOTO 3 AQUI: Guarde como "foto3.jpg" na mesma pasta -->
+                    <img src="Foto3.jpeg" alt="Nosso momento">
+                </div>
+                <div class="legenda">Minha melhor escolha ☀️</div>
+            </div>
+
+            <!-- Polaroid 4 -->
+            <div class="polaroid">
+                <div class="photo-container">
+                    <!-- ADICIONE SUA FOTO 4 AQUI: Guarde como "Foto04.jpg" na mesma pasta -->
+                    <img src="Foto4.jpeg" alt="Nosso momento">
+                </div>
+                <div class="legenda">Para sempre nós ❤️</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Áudio de fundo em loop -->
+    <audio id="musica-fundo" loop>
+        <!-- ADICIONE SUA MÚSICA AQUI: Guarde como "musica.mp3" na mesma pasta -->
+        <source src="Te vivo.mpeg" type="audio/mpeg">
+        Seu navegador não suporta áudio.
+    </audio>
+
+    <!-- Botão de controle de som -->
+    <button id="controle-musica" onclick="toggleMusica()">
+        <i id="icone-musica" class="fa-solid fa-volume-high"></i>
+    </button>
+
+    <script>
+        function fugir() {
+            const card = document.getElementById('notificacao');
+            const margem = 30; 
+            
+            const larguraJanela = window.innerWidth - card.offsetWidth - (margem * 2);
+            const alturaJanela = window.innerHeight - card.offsetHeight - (margem * 2);
+
+            const novoX = Math.max(margem, Math.random() * larguraJanela);
+            const novoY = Math.max(margem, Math.random() * alturaJanela);
+
+            card.style.position = 'fixed';
+            card.style.transform = 'none';
+            card.style.left = novoX + 'px';
+            card.style.top = novoY + 'px';
+        }
+
+        function aceitou() {
+            for (let i = 0; i < 40; i++) {
+                criarCoracao();
+            }
+
+            const musica = document.getElementById('musica-fundo');
+            const botaoMusica = document.getElementById('controle-musica');
+            
+            musica.play().then(() => {
+                botaoMusica.style.display = 'flex';
+            }).catch(error => {
+                console.log("Para ouvir a música, lembre-se de adicionar o arquivo 'musica.mp3' na mesma pasta do código!");
+                botaoMusica.style.display = 'flex';
+            });
+
+            const bloqueio = document.getElementById('bloqueio-tela');
+            bloqueio.style.opacity = '0';
+            setTimeout(() => {
+                bloqueio.style.display = 'none';
+                const principal = document.getElementById('conteudo-principal');
+                principal.classList.add('visivel');
+            }, 800);
+        }
+
+        function toggleMusica() {
+            const musica = document.getElementById('musica-fundo');
+            const icone = document.getElementById('icone-musica');
+
+            if (musica.paused) {
+                musica.play();
+                icone.className = 'fa-solid fa-volume-high';
+            } else {
+                musica.pause();
+                icone.className = 'fa-solid fa-volume-xmark';
+            }
+        }
+
+        function criarCoracao() {
+            const heart = document.createElement('i');
+            heart.classList.add('fa-solid', 'fa-heart', 'heart');
+            
+            heart.style.left = Math.random() * 100 + 'vw';
+            
+            const tamanho = Math.random() * 25 + 10;
+            heart.style.fontSize = tamanho + 'px';
+            
+            const duracao = Math.random() * 2 + 2;
+            heart.style.animationDuration = duracao + 's';
+            
+            document.body.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, duracao * 1000);
+        }
+    </script>
+</body>
+</html>
